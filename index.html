@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box}
 :root{--ink:#1C1B22;--pink:#FF5FA2;--hot:#E0156B;--sun:#FFD23F}
-body{margin:0;color:var(--ink);font-family:Nunito,system-ui,sans-serif;background-color:#FFEAF4;background-image:radial-gradient(#F9CFE2 1.4px,transparent 1.4px);background-size:22px 22px}
+body{margin:0;color:var(--ink);font-family:Nunito,system-ui,sans-serif;background-color:#FFEAF4;background-image:radial-gradient(circle at 12% 18%,rgba(201,167,255,.35),transparent 38%),radial-gradient(circle at 88% 62%,rgba(255,95,162,.22),transparent 42%),radial-gradient(circle at 40% 95%,rgba(158,197,255,.3),transparent 40%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='160' viewBox='0 0 220 160'%3E%3Cg fill='none' stroke='%23F3B3D0' stroke-width='1.4'%3E%3Cpath d='M0 40 C 27.5 10, 55 10, 82.5 40 S 137.5 70, 165 40 S 220 10, 220 40'/%3E%3Cpath d='M0 120 C 27.5 90, 55 90, 82.5 120 S 137.5 150, 165 120 S 220 90, 220 120' opacity='.6'/%3E%3C/g%3E%3Cg fill='%23F3B3D0'%3E%3Ccircle cx='40' cy='80' r='2'/%3E%3Ccircle cx='130' cy='78' r='1.5'/%3E%3Ccircle cx='190' cy='84' r='2'/%3E%3Ccircle cx='96' cy='150' r='1.5'/%3E%3C/g%3E%3C/svg%3E");background-size:auto,auto,auto,220px 160px;background-attachment:fixed,fixed,fixed,scroll}
 button{font-family:inherit;cursor:pointer;color:inherit}
 input,select,textarea{font-family:inherit;font-size:15px;color:var(--ink)}
 h1,h2{font-family:'Fredoka',sans-serif;font-weight:700}
@@ -54,24 +54,16 @@ label.f input[type=file]{padding:9px 10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .link{border:0;background:none;padding:0;color:#B0124F;font-weight:800}
 .qk{width:240px;height:240px;overflow:visible}
-.qk *{transform-box:fill-box;transform-origin:center}
-.qk-all{animation:qkAll 9s ease-in-out infinite}
-.qk-q1{animation:qk1 9s ease-in-out infinite}
-.qk-q2{animation:qk2 9s ease-in-out infinite}
-.qk-q3{animation:qk3 9s ease-in-out infinite}
-.qk-core{animation:qkCore 9s ease-in-out infinite}
-.qk-pop{animation:qkPop 9s ease-out infinite}
-.qk-orbit,.qk-e{animation:qkOrbit 9s ease-in-out infinite}
-.qk-orbit{transform:rotate(-18deg)}
-.qk-e{transform-box:view-box;transform:rotate(-18deg);transform-origin:120px 120px}
-@keyframes qkAll{0%{opacity:0}6%{opacity:1}90%{opacity:1}100%{opacity:0}}
-@keyframes qk1{0%{transform:translate(-88px,-70px)}12%{transform:translate(-80px,-58px)}34%,100%{transform:translate(-9px,6px)}}
-@keyframes qk2{0%{transform:translate(90px,-50px)}12%{transform:translate(78px,-44px)}34%,100%{transform:translate(9px,6px)}}
-@keyframes qk3{0%{transform:translate(0px,92px)}12%{transform:translate(6px,80px)}34%,100%{transform:translate(0px,-9px)}}
-@keyframes qkCore{0%,34%{transform:scale(0);opacity:0}42%{transform:scale(1.15);opacity:1}48%,100%{transform:scale(1);opacity:1}}
-@keyframes qkPop{0%,34%{transform:scale(0) rotate(0deg);opacity:0}38%{transform:scale(1.2) rotate(20deg);opacity:1}46%,100%{transform:scale(.2) rotate(45deg);opacity:0}}
-@keyframes qkOrbit{0%,50%{opacity:0}60%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.qk *{animation:none!important}.qk-q1{transform:translate(-9px,6px)}.qk-q2{transform:translate(9px,6px)}.qk-q3{transform:translate(0,-9px)}.qk-pop{opacity:0}}
+.qf{transform-box:fill-box;transform-origin:center}
+.qf0{animation:qf0 6s ease-in-out infinite}
+.qf1{animation:qf1 7s ease-in-out infinite}
+.qf2{animation:qf2 5.5s ease-in-out infinite}
+.qf3{animation:qf3 6.5s ease-in-out infinite}
+@keyframes qf0{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-12px)}}
+@keyframes qf1{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,9px)}}
+@keyframes qf2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6px,10px) scale(1.12)}}
+@keyframes qf3{0%,100%{transform:translate(0,0)}50%{transform:translate(-7px,-9px)}}
+@media (prefers-reduced-motion:reduce){.qf{animation:none!important}}
 .sparkle{position:fixed;pointer-events:none;z-index:9999;width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.45;animation:sparkle .9s ease-out forwards}
 .sparkle svg{width:100%;height:100%;display:block}
 @keyframes sparkle{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:.5}60%{opacity:.35}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(90deg);opacity:0}}
@@ -89,7 +81,7 @@ label.f input[type=file]{padding:9px 10px}
 </nav>
 </div></header>
 <main class="wrap" id="app"></main>
-<script type="module" src="./app.js?v=17"></script>
+<script type="module" src="./app.js?v=19"></script>
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
