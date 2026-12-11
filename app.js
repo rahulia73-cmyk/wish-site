@@ -55,6 +55,13 @@ const maskContacts = t => t
   .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]')
   .replace(/(\+?\d[\d\s().-]{6,}\d)/g, '[hidden]');
 
+// Kind-words guard: unkind messages are swapped for a friendly note, labeled as sent by Yoink
+const RUDE = /\b(stupid|dumb|idiot|ugly|trash|garbage|junk|crap|cheap(skate)?|useless|worst|hate|loser|pathetic|lame|shit\w*|f+u+c+k\w*|fck|wtf|bitch\w*|bastard|asshole|dick|moron|retard\w*|kill yourself|kys|shut up|stfu|scam\w*|disgusting|ewww*)\b/i;
+const isRude = t => { const c = t.replace(/[^a-z\s']/gi, ' '); return RUDE.test(c) || RUDE.test(c.replace(/(.)\1+/g, '$1')); };
+const KIND_FROM_RECEIVER = ['Thank you so much for this spark! It really made my day.', 'This was such a sweet surprise. Thank you, truly!', 'I can\'t believe a stranger did this for me. Thank you!'];
+const KIND_FROM_GIVER = ['Hope it brings you a little joy! Enjoy your spark.', 'It was a happy yoink. Enjoy it!', 'So glad I could send this your way. Have fun with it!'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
 function set(p) { Object.assign(S, p); render(); }
 function go(screen, extra = {}) {
   if (screen !== 'messages' && unsubMessages) { unsubMessages(); unsubMessages = null; }
@@ -294,9 +301,9 @@ ${S.chats.length ? S.chats.map(c => `<button data-chat="${c.id}" class="card" st
 ${cur ? `<div style="padding:16px 20px;border-bottom:1px solid #F3DDE6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>${cur.kind === 'address' ? 'Address request' : 'Thank-you chat'} · ${esc(cur.wishTitle)}</strong><button class="link" data-act="reportchat">Report</button></div>
 ${cur.kind === 'address' && cur.members[0] === uid ? '<p style="margin:0;padding:10px 20px;background:#FFF1C9;color:#4A3500;font-size:14px">Only share your address if you feel safe doing so. You can say no, or ask them to pick an item from Amazon instead.</p>' : ''}
 <div id="thread" style="padding:20px;display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;max-height:55vh">
-${S.messages.map(m => `<div class="bubble" style="align-self:${m.from === uid ? 'flex-end;background:#D81B60;color:#fff' : 'flex-start;background:#FBEAF1'}">${esc(m.text)}</div>`).join('') || '<p class="muted">Say thanks!</p>'}</div>
+${S.messages.map(m => `<div class="bubble" style="align-self:${m.from === uid ? 'flex-end;background:#D81B60;color:#fff' : 'flex-start;background:#FBEAF1'}">${esc(m.text)}${m.kind ? '<div style="font-size:11px;opacity:.75;margin-top:4px">💌 kept kind by Yoink</div>' : ''}</div>`).join('') || '<p class="muted">Say thanks!</p>'}</div>
 <form id="msg-form" style="padding:14px 20px;border-top:1px solid #F3DDE6;display:flex;flex-direction:column;gap:6px">
-<label for="msg" class="note">Phone numbers, emails and addresses are hidden automatically.</label>
+<label for="msg" class="note">Keep it kind. Contact details are hidden automatically.</label>
 <div style="display:flex;gap:10px"><input id="msg" name="text" maxlength="1000" autocomplete="off" placeholder="Write a message" style="flex:1;min-height:44px;padding:0 12px;border:1px solid #E3BFCE;border-radius:10px"><button class="btn dark">Send</button></div></form>`
       : '<p class="muted" style="padding:24px">Pick a chat.</p>'}
 </div></section>`;
@@ -473,6 +480,13 @@ document.addEventListener('submit', async e => {
       const text = maskContacts(v.text.trim());
       if (!text) return;
       f.reset();
+      if (isRude(text)) {
+        const cur = S.chats.find(c => c.id === S.chatId);
+        const iAmReceiver = cur && cur.members[0] === S.user.uid;
+        await addDoc(collection(db, 'chats', S.chatId, 'messages'), { from: S.user.uid, text: pick(iAmReceiver ? KIND_FROM_RECEIVER : KIND_FROM_GIVER), kind: true, at: serverTimestamp() });
+        flash('That one sounded unkind, so Yoink sent a kind note instead 💗');
+        return;
+      }
       await addDoc(collection(db, 'chats', S.chatId, 'messages'), { from: S.user.uid, text, at: serverTimestamp() });
     }
   } catch (err) { set({ err: errText(err) }); }
