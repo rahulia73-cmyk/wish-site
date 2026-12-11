@@ -139,7 +139,6 @@ function feed() {
 </div>
 <div style="flex:1 1 220px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap" aria-hidden="true">
 <div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Every<br>quark<br>counts</div>
-<div class="blob" style="border-radius:28px;background:#C9A7FF;transform:rotate(-6deg);margin-top:36px">Secret<br>gifts,<br>any day</div>
 </div></section>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:20px;margin-bottom:36px">
 <div class="row"><span class="lbl">Price</span>${prices.map(([v, l]) => `<button class="pill ${S.max === v ? 'on' : ''}" data-max="${v}">${l}</button>`).join('')}</div>
