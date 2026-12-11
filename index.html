@@ -42,6 +42,10 @@ label.f textarea{padding:10px 12px}
 .toast{margin-top:24px;padding:12px 16px;border-radius:12px;background:#1C1B22;color:#fff}
 .note{font-size:13px;color:#6B6775}
 .link{border:0;background:none;padding:0;color:#D81B60;font-weight:600}
+
+.sparkle{position:fixed;pointer-events:none;z-index:9999;width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.45;animation:sparkle .9s ease-out forwards}
+.sparkle svg{width:100%;height:100%;display:block}
+@keyframes sparkle{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:.5}60%{opacity:.35}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(90deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -57,5 +61,24 @@ label.f textarea{padding:10px 12px}
 </div></header>
 <main class="wrap" id="app"></main>
 <script type="module" src="./app.js?v=6"></script>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
+  const colors = ['#FF5FA2', '#FFD23F', '#C9A7FF', '#FFFFFF', '#F4A9C8'];
+  let last = 0, live = 0;
+  addEventListener('mousemove', e => {
+    const now = performance.now();
+    if (now - last < 35 || live > 40) return;
+    last = now; live++;
+    const s = document.createElement('span');
+    s.className = 'sparkle';
+    const size = 8 + Math.random() * 10;
+    s.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;width:${size}px;height:${size}px;--dx:${(Math.random() - .5) * 30}px;--dy:${10 + Math.random() * 22}px`;
+    s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0 L14.5 9.5 L24 12 L14.5 14.5 L12 24 L9.5 14.5 L0 12 L9.5 9.5 Z" fill="${colors[Math.random() * colors.length | 0]}"/></svg>`;
+    document.body.appendChild(s);
+    s.addEventListener('animationend', () => { s.remove(); live--; });
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
