@@ -45,6 +45,7 @@ const storeOf = link => {
   } catch { return 'Store'; }
 };
 const privateStore = s => s === 'Amazon' || s === 'Throne';
+const needsAddr = w => w.needsAddress ?? !privateStore(w.store);
 const nameOf = uid => S.profiles[uid] ? '@' + S.profiles[uid].username : '@someone';
 const maskContacts = t => t
   .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]')
@@ -142,7 +143,8 @@ ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" da
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge">${esc(w.store)}</span><strong style="font-size:17px">${esc(money(w))}</strong></div>
 <span style="font-weight:600;font-size:17px;line-height:1.3">${esc(w.title)}</span>
 <span class="muted" style="font-size:14px">${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</span>
-${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFE9F2">Someone bought this</span>' : ''}</div></button>`).join('')}</div>`
+${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFE9F2">Someone bought this</span>' : ''}
+${needsAddr(w) && w.status === 'open' ? '<span class="badge" style="align-self:flex-start;background:#FFF1C9;color:#6B4A00">Address may be needed</span>' : ''}</div></button>`).join('')}</div>`
     : `<p class="card muted" style="padding:40px;text-align:center;border-style:dashed">No wishes here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first to post one.'}</p>`}`;
 }
 
@@ -155,8 +157,11 @@ function wishView() {
   if (w.status === 'open' && !mine) {
     action = `<div class="row" style="gap:10px"><a class="btn" style="min-height:48px;font-size:16px;display:inline-flex;align-items:center;text-decoration:none" href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Buy on ${esc(w.store)}</a>
 <button class="btn ghost" style="min-height:48px;font-size:16px" data-act="bought">I bought this</button></div>
-${privateStore(w.store) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the wisher's private address. You won't see it.</p>`
-      : `<p class="note" style="margin:0;color:#8A4B00">This store may ask you for a delivery address. Don't ask the wisher for it unless they offer.</p>`}`;
+${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the wisher's private address. You won't see it.</p>`
+      : `<div style="padding:14px 16px;border-radius:12px;background:#FFF1C9;color:#4A3500;display:flex;flex-direction:column;gap:10px">
+<strong>Address may be needed</strong>
+<span style="font-size:15px">This store asks the buyer for a delivery address. Ask ${esc(nameOf(w.ownerId))} in a private chat. They choose whether to share it.</span>
+<button class="btn dark" style="align-self:flex-start" data-act="askaddr">Ask for their address</button></div>`}`;
   } else if (w.status === 'bought' && iBought) {
     action = `<div style="padding:16px;border-radius:12px;background:#FFE9F2"><strong>You marked this as bought. Thank you!</strong><br><span style="font-size:15px;color:#4A4636">When ${esc(nameOf(w.ownerId))} confirms it arrived, a thank-you chat opens.</span></div>`;
   } else if (w.status === 'bought' && mine) {
@@ -190,6 +195,7 @@ function postView() {
 <form id="post-form" class="card" style="display:flex;flex-direction:column;gap:18px;padding:24px">
 <label class="f">What do you wish for?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
 <label class="f">Link to the item on an official store<input name="link" type="url" required placeholder="https://… (Amazon or Throne keep your address private)"></label>
+<p class="note" style="margin:-8px 0 0">Amazon and Throne keep your address private. With other stores, givers may ask for your address in a private chat, and you decide whether to share it.</p>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
 <label class="f">Price<input name="price" type="number" min="1" step="any" required></label>
 <label class="f">Currency<select name="currency">${CURRENCIES.map(c => `<option>${c}</option>`).join('')}</select></label></div>
@@ -257,11 +263,12 @@ function messagesView() {
   return `<section style="display:flex;flex-wrap:wrap;gap:20px">
 <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px">
 <h1 style="margin:0 0 8px;font-size:30px">Messages</h1>
-${S.chats.length ? S.chats.map(c => `<button data-chat="${c.id}" class="card" style="text-align:left;padding:14px 16px;border-radius:12px;color:#1C1B22;${c.id === S.chatId ? 'background:#FBD3E4;border-color:#FBD3E4' : ''}"><strong>${esc(c.wishTitle)}</strong><br><span class="muted" style="font-size:14px">with ${esc(nameOf(other(c)))}</span></button>`).join('')
+${S.chats.length ? S.chats.map(c => `<button data-chat="${c.id}" class="card" style="text-align:left;padding:14px 16px;border-radius:12px;color:#1C1B22;${c.id === S.chatId ? 'background:#FBD3E4;border-color:#FBD3E4' : ''}"><strong>${esc(c.wishTitle)}</strong><br><span class="muted" style="font-size:14px">${c.kind === 'address' ? 'Address request' : 'Thank-you'} · with ${esc(nameOf(other(c)))}</span></button>`).join('')
       : '<p class="muted">A chat opens here after a gift is confirmed.</p>'}
 </div>
 <div class="card" style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;overflow:hidden;min-height:420px">
-${cur ? `<div style="padding:16px 20px;border-bottom:1px solid #F3DDE6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>Thank-you chat · ${esc(cur.wishTitle)}</strong><button class="link" data-act="reportchat">Report</button></div>
+${cur ? `<div style="padding:16px 20px;border-bottom:1px solid #F3DDE6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>${cur.kind === 'address' ? 'Address request' : 'Thank-you chat'} · ${esc(cur.wishTitle)}</strong><button class="link" data-act="reportchat">Report</button></div>
+${cur.kind === 'address' && cur.members[0] === uid ? '<p style="margin:0;padding:10px 20px;background:#FFF1C9;color:#4A3500;font-size:14px">Only share your address if you feel safe doing so. You can say no, or ask them to pick an item from Amazon instead.</p>' : ''}
 <div id="thread" style="padding:20px;display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;max-height:55vh">
 ${S.messages.map(m => `<div class="bubble" style="align-self:${m.from === uid ? 'flex-end;background:#D81B60;color:#fff' : 'flex-start;background:#FBEAF1'}">${esc(m.text)}</div>`).join('') || '<p class="muted">Say thanks!</p>'}</div>
 <form id="msg-form" style="padding:14px 20px;border-top:1px solid #F3DDE6;display:flex;flex-direction:column;gap:6px">
@@ -334,8 +341,20 @@ async function act(a) {
     }
     if (a === 'received') {
       await updateDoc(doc(db, 'wishes', w.id), { status: 'granted', grantedAt: serverTimestamp() });
-      await setDoc(doc(db, 'chats', w.id), { members: [S.user.uid, w.buyerId], wishTitle: w.title, createdAt: serverTimestamp() });
+      await setDoc(doc(db, 'chats', w.id), { wishId: w.id, kind: 'thanks', members: [S.user.uid, w.buyerId], wishTitle: w.title, createdAt: serverTimestamp() });
       go('messages'); openChat(w.id);
+    }
+    if (a === 'askaddr') {
+      if (needSignIn('ask for an address')) return;
+      const id = w.id + '_' + S.user.uid;
+      const ref = doc(db, 'chats', id);
+      let exists = false;
+      try { exists = (await getDoc(ref)).exists(); } catch { exists = false; }
+      if (!exists) {
+        await setDoc(ref, { wishId: w.id, kind: 'address', members: [w.ownerId, S.user.uid], wishTitle: w.title, createdAt: serverTimestamp() });
+        await addDoc(collection(db, 'chats', id, 'messages'), { from: S.user.uid, text: `Hi! I'd love to yoink "${w.title}" for you. ${w.store} needs a delivery address. Would you like to share one here? No pressure, you can say no.`, at: serverTimestamp() });
+      }
+      go('messages'); openChat(id);
     }
     if (a === 'notreceived') {
       await updateDoc(doc(db, 'wishes', w.id), { status: 'open', buyerId: null, boughtAt: null });
@@ -394,7 +413,7 @@ document.addEventListener('submit', async e => {
       if (link.protocol !== 'https:') return set({ err: 'Use a secure https:// link.' });
       const area = v.area === 'country' ? v.country : v.area === 'hood' && v.hood ? `${v.city} · ${v.hood}` : (v.city || v.country);
       await addDoc(collection(db, 'wishes'), {
-        ownerId: S.user.uid, status: 'open', title: v.title.trim(), link: link.href, store: storeOf(link.href),
+        ownerId: S.user.uid, status: 'open', title: v.title.trim(), link: link.href, store: storeOf(link.href), needsAddress: !privateStore(storeOf(link.href)),
         price: Number(v.price), currency: v.currency, category: v.category, note: v.note.trim(),
         country: v.country.trim(), areaLabel: area.trim(), createdAt: serverTimestamp()
       });

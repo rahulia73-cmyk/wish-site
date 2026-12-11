@@ -53,18 +53,28 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == resource.data.ownerId;
     }
 
-    // Thank-you chats: only the wisher and the giver of a granted wish
-    match /chats/{wishId} {
+    // Chats: a thank-you chat after a gift arrives, or an address request
+    // from a giver for a wish whose store needs an address.
+    match /chats/{chatId} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
-      allow create: if signedIn()
-        && wish(wishId).ownerId == request.auth.uid
-        && wish(wishId).status == 'granted'
-        && request.resource.data.members == [request.auth.uid, wish(wishId).buyerId];
+      allow create: if signedIn() && (
+        (chatId == request.resource.data.wishId
+          && request.resource.data.kind == 'thanks'
+          && wish(chatId).ownerId == request.auth.uid
+          && wish(chatId).status == 'granted'
+          && request.resource.data.members == [request.auth.uid, wish(chatId).buyerId])
+        || (chatId == request.resource.data.wishId + '_' + request.auth.uid
+          && request.resource.data.kind == 'address'
+          && wish(request.resource.data.wishId).needsAddress == true
+          && wish(request.resource.data.wishId).status == 'open'
+          && wish(request.resource.data.wishId).ownerId != request.auth.uid
+          && request.resource.data.members == [wish(request.resource.data.wishId).ownerId, request.auth.uid])
+      );
 
       match /messages/{m} {
-        allow read: if signedIn() && request.auth.uid in chatMembers(wishId);
+        allow read: if signedIn() && request.auth.uid in chatMembers(chatId);
         allow create: if signedIn()
-          && request.auth.uid in chatMembers(wishId)
+          && request.auth.uid in chatMembers(chatId)
           && request.resource.data.from == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
