@@ -53,6 +53,25 @@ label.f input[type=file]{padding:9px 10px}
 .note{font-size:13px;color:#5A5664}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .link{border:0;background:none;padding:0;color:#B0124F;font-weight:800}
+.qk{width:240px;height:240px;overflow:visible}
+.qk *{transform-box:fill-box;transform-origin:center}
+.qk-all{animation:qkAll 9s ease-in-out infinite}
+.qk-q1{animation:qk1 9s ease-in-out infinite}
+.qk-q2{animation:qk2 9s ease-in-out infinite}
+.qk-q3{animation:qk3 9s ease-in-out infinite}
+.qk-core{animation:qkCore 9s ease-in-out infinite}
+.qk-pop{animation:qkPop 9s ease-out infinite}
+.qk-orbit,.qk-e{animation:qkOrbit 9s ease-in-out infinite}
+.qk-orbit{transform:rotate(-18deg)}
+.qk-e{transform-box:view-box;transform:rotate(-18deg);transform-origin:120px 120px}
+@keyframes qkAll{0%{opacity:0}6%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes qk1{0%{transform:translate(-88px,-70px)}12%{transform:translate(-80px,-58px)}34%,100%{transform:translate(-9px,6px)}}
+@keyframes qk2{0%{transform:translate(90px,-50px)}12%{transform:translate(78px,-44px)}34%,100%{transform:translate(9px,6px)}}
+@keyframes qk3{0%{transform:translate(0px,92px)}12%{transform:translate(6px,80px)}34%,100%{transform:translate(0px,-9px)}}
+@keyframes qkCore{0%,34%{transform:scale(0);opacity:0}42%{transform:scale(1.15);opacity:1}48%,100%{transform:scale(1);opacity:1}}
+@keyframes qkPop{0%,34%{transform:scale(0) rotate(0deg);opacity:0}38%{transform:scale(1.2) rotate(20deg);opacity:1}46%,100%{transform:scale(.2) rotate(45deg);opacity:0}}
+@keyframes qkOrbit{0%,50%{opacity:0}60%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.qk *{animation:none!important}.qk-q1{transform:translate(-9px,6px)}.qk-q2{transform:translate(9px,6px)}.qk-q3{transform:translate(0,-9px)}.qk-pop{opacity:0}}
 .sparkle{position:fixed;pointer-events:none;z-index:9999;width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.45;animation:sparkle .9s ease-out forwards}
 .sparkle svg{width:100%;height:100%;display:block}
 @keyframes sparkle{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:.5}60%{opacity:.35}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(90deg);opacity:0}}
@@ -70,7 +89,7 @@ label.f input[type=file]{padding:9px 10px}
 </nav>
 </div></header>
 <main class="wrap" id="app"></main>
-<script type="module" src="./app.js?v=14"></script>
+<script type="module" src="./app.js?v=15"></script>
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;

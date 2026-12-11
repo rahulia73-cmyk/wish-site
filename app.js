@@ -27,7 +27,7 @@ const usd = w => (w.price || 0) * (TO_USD[w.currency] ?? 1);
 
 const S = {
   screen: 'feed', user: null, profile: null, authReady: false,
-  wishes: [], profiles: {}, cat: 'All', country: '', city: '', max: 0,
+  wishes: [], profiles: {}, cat: 'All', country: '', city: '', max: 0, q: '', sort: 'new',
   sel: null, signup: false, msg: '', err: '',
   myWishes: [], myGifts: [], chats: [], chatId: null, messages: [], storeNote: false
 };
@@ -126,26 +126,35 @@ function openChat(id) {
 function feed() {
   const countries = [...new Set(S.wishes.map(w => w.country).filter(Boolean))].sort();
   const city = S.city.trim().toLowerCase();
+  const q = S.q.trim().toLowerCase();
   const list = S.wishes.filter(w =>
     (S.cat === 'All' || w.category === S.cat) &&
     (!S.max || usd(w) < S.max) &&
     (!S.country || w.country === S.country) &&
-    (!city || (w.areaLabel || '').toLowerCase().includes(city)));
+    (!city || (w.areaLabel || '').toLowerCase().includes(city)) &&
+    (!q || [w.title, w.note, w.category, w.areaLabel, w.country].join(' ').toLowerCase().includes(q)));
+  if (S.sort === 'low') list.sort((a, b) => usd(a) - usd(b));
+  if (S.sort === 'high') list.sort((a, b) => usd(b) - usd(a));
   const prices = [[0, 'Any price'], [10, 'Under $10'], [25, 'Under $25']];
   return `<section style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-bottom:40px">
 <div style="flex:999 1 520px;min-width:0">
 <h1 style="margin:0 0 18px;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px">Tiny wishes.<br>Endless <span class="sticker">possibilities</span>.</h1>
 <p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Post a little wish. A stranger might yoink it for you.</p>
 </div>
-<div style="flex:1 1 220px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap" aria-hidden="true">
-<div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Every<br>quark<br>counts</div>
+<div style="flex:1 1 240px;display:flex;justify-content:center">
+<svg class="qk" viewBox="0 0 240 240" role="img" aria-label="Three quarks come together into an atom"><g class="qk-all"><ellipse class="qk-orbit" cx="120" cy="120" rx="96" ry="34" fill="none" stroke="#1C1B22" stroke-width="2.5" stroke-dasharray="6 7"></ellipse><circle class="qk-core" cx="120" cy="120" r="30" fill="#FFD6E8" stroke="#1C1B22" stroke-width="3"></circle><circle class="qk-q qk-q1" cx="120" cy="120" r="10" fill="#FF5FA2" stroke="#1C1B22" stroke-width="2.5"></circle><circle class="qk-q qk-q2" cx="120" cy="120" r="10" fill="#FFD23F" stroke="#1C1B22" stroke-width="2.5"></circle><circle class="qk-q qk-q3" cx="120" cy="120" r="10" fill="#9EC5FF" stroke="#1C1B22" stroke-width="2.5"></circle><path class="qk-pop" d="M120 78 L124 112 L158 120 L124 128 L120 162 L116 128 L82 120 L116 112 Z" fill="#FFD23F" stroke="#1C1B22" stroke-width="2"></path><g class="qk-e"><circle r="8" fill="#7AE7C7" stroke="#1C1B22" stroke-width="2.5"><animateMotion dur="2.2s" repeatCount="indefinite" path="M24 120 A96 34 0 1 0 216 120 A96 34 0 1 0 24 120" rotate="0"></animateMotion></circle></g></g></svg>
 </div></section>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:20px;margin-bottom:36px">
+<div class="row"><label class="lbl" for="f-q">Search</label>
+<input id="f-q" data-change="q" value="${esc(S.q)}" placeholder="Try: books, plant, headphones…" class="pill" style="flex:1 1 260px;padding:0 16px;font-weight:700">
+<label for="f-sort" class="sr">Sort</label>
+<select id="f-sort" data-change="sort" class="pill" style="padding:0 12px">
+${[['new', 'Newest'], ['low', 'Lowest price'], ['high', 'Highest price']].map(([v, l]) => `<option value="${v}" ${S.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
 <div class="row"><span class="lbl">Price</span>${prices.map(([v, l]) => `<button class="pill ${S.max === v ? 'on' : ''}" data-max="${v}">${l}</button>`).join('')}</div>
 <div class="row"><span class="lbl">Category</span>${['All', ...CATS].map(c => `<button class="pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 <div class="row"><label class="lbl" for="f-country">Where</label>
 <select id="f-country" data-change="country" class="pill" style="padding:0 12px">
-<option value="">All countries</option>${countries.map(c => `<option ${c === S.country ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+<option value="">Anywhere in the world</option>${countries.map(c => `<option ${c === S.country ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
 <label for="f-city" class="sr">City</label>
 <input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="City, e.g. Chicago" class="pill" style="padding:0 14px;font-weight:700"></div>
 </div>
