@@ -21,11 +21,13 @@ const db = getFirestore(app);
 
 const CATS = ['Furniture', 'Kitchen', 'Home appliances', 'Laptops', 'Mobiles', 'PC', 'Accessories', 'Stationery', 'Sports', 'Bikes', 'Luxury', 'Gold', 'Cars'];
 const CURRENCIES = ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'];
-const TILE = ['#FFD6E7', '#F9C9DD', '#FFDCD1', '#FBE3EE', '#EED9F7', '#FFE0C2', '#FBD3E4', '#FCE4D6'];
+const TILE = ['#9EC5FF', '#FFD23F', '#7AE7C7', '#FF9F7A', '#C9A7FF', '#FF8FC7'];
+const TO_USD = { USD: 1, INR: 0.012, GBP: 1.27, EUR: 1.08, CAD: 0.73, AUD: 0.66 };
+const usd = w => (w.price || 0) * (TO_USD[w.currency] ?? 1);
 
 const S = {
   screen: 'feed', user: null, profile: null, authReady: false,
-  wishes: [], profiles: {}, cat: 'All', country: '', city: '',
+  wishes: [], profiles: {}, cat: 'All', country: '', city: '', max: 0,
   sel: null, signup: false, msg: '', err: '',
   myWishes: [], myGifts: [], chats: [], chatId: null, messages: [], storeNote: false
 };
@@ -75,11 +77,11 @@ async function loadProfiles(uids) {
 
 async function loadFeed() {
   try {
-    const snap = await getDocs(query(collection(db, 'wishes'), orderBy('createdAt', 'desc'), limit(200)));
+    const snap = await getDocs(query(collection(db, 'wishes'), orderBy('createdAt', 'desc'), limit(80)));
     const wishes = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(w => w.status !== 'granted');
     await loadProfiles(wishes.map(w => w.ownerId));
     set({ wishes });
-  } catch (e) { set({ err: 'Could not load dreams: ' + e.message }); }
+  } catch (e) { set({ err: 'Could not load sparks: ' + e.message }); }
 }
 
 async function loadMine() {
@@ -124,28 +126,38 @@ function feed() {
   const city = S.city.trim().toLowerCase();
   const list = S.wishes.filter(w =>
     (S.cat === 'All' || w.category === S.cat) &&
+    (!S.max || usd(w) < S.max) &&
     (!S.country || w.country === S.country) &&
     (!city || (w.areaLabel || '').toLowerCase().includes(city)));
-  return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Dream it. Get yoinked.</h1>
-<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">Big or tiny, every dream counts. A $5 candle is just as welcome as a new bike. Spot one you like? Yoink it for them on Amazon or Throne. Addresses always stay private.</p>
-<div class="card" style="display:flex;flex-direction:column;gap:14px;padding:18px;margin-bottom:28px">
-<div class="row"><label class="lbl" for="f-country">Country</label>
-<select id="f-country" data-change="country" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7;background:#fff">
-<option value="">All countries</option>${countries.map(c => `<option ${c === S.country ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-<label for="f-city" class="lbl" style="width:auto;margin-left:8px">City</label>
-<input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="e.g. Chicago" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7"></div>
-<div class="row"><span class="lbl">Category</span>${['All', ...CATS].map(c => `<button class="pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  const prices = [[0, 'Any price'], [10, 'Under $10'], [25, 'Under $25']];
+  return `<section style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-bottom:40px">
+<div style="flex:999 1 520px;min-width:0">
+<h1 style="margin:0 0 18px;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px">Tiny wishes.<br>Endless <span class="sticker">possibilities</span>.</h1>
+<p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Send out a spark, a little thing you'd love. Someone out there might yoink it for you. Like a secret gift from a stranger, any day of the year.</p>
 </div>
-<p class="muted" style="margin:0 0 14px;font-size:14px">${list.length} ${list.length === 1 ? 'dream' : 'dreams'}</p>
+<div style="flex:1 1 220px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap" aria-hidden="true">
+<div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Tiny<br>sparks<br>welcome</div>
+<div class="blob" style="border-radius:28px;background:#C9A7FF;transform:rotate(-6deg);margin-top:36px">Secret<br>gifts,<br>any day</div>
+</div></section>
+<div class="card" style="display:flex;flex-direction:column;gap:14px;padding:20px;margin-bottom:36px">
+<div class="row"><span class="lbl">Price</span>${prices.map(([v, l]) => `<button class="pill ${S.max === v ? 'on' : ''}" data-max="${v}">${l}</button>`).join('')}</div>
+<div class="row"><span class="lbl">Category</span>${['All', ...CATS].map(c => `<button class="pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+<div class="row"><label class="lbl" for="f-country">Where</label>
+<select id="f-country" data-change="country" class="pill" style="padding:0 12px">
+<option value="">All countries</option>${countries.map(c => `<option ${c === S.country ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+<label for="f-city" class="sr">City</label>
+<input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="City, e.g. Chicago" class="pill" style="padding:0 14px;font-weight:700"></div>
+</div>
+<p class="muted" style="margin:0 0 16px;font-size:15px;font-weight:700">${list.length} ${list.length === 1 ? 'spark' : 'sparks'}</p>
 ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" data-open="${w.id}">
-<div class="tile" style="background:${tile(w.id)};height:150px;font-size:22px">${esc(w.category)}</div>
-<div style="padding:16px;display:flex;flex-direction:column;gap:6px;width:100%">
-<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge">${esc(w.store)}</span><strong style="font-size:17px">${esc(money(w))}</strong></div>
-<span style="font-weight:600;font-size:17px;line-height:1.3">${esc(w.title)}</span>
-<span class="muted" style="font-size:14px">${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</span>
-${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFE9F2">Someone bought this</span>' : ''}
-${needsAddr(w) && w.status === 'open' ? '<span class="badge" style="align-self:flex-start;background:#FFF1C9;color:#6B4A00">Address may be needed</span>' : ''}</div></button>`).join('')}</div>`
-    : `<p class="card muted" style="padding:40px;text-align:center;border-style:dashed">No dreams here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first!'}</p>`}`;
+<div class="tile" style="background:${tile(w.id)};height:180px;font-size:26px">${w.photo ? `<img src="${esc(w.photo)}" alt="">` : esc(w.category)}<span class="price">${esc(money(w))}</span></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:8px;width:100%">
+<span style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:21px;line-height:1.2">${esc(w.title)}</span>
+<span style="font-size:14px;font-weight:700;color:#4A4654">${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</span>
+<span class="badge" style="align-self:flex-start">${esc(w.store)}</span>
+${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFD6E8">Someone yoinked this</span>' : '<span class="cta">Yoink it!</span>'}
+</div></button>`).join('')}</div>`
+    : `<p class="card muted" style="padding:40px;text-align:center;font-weight:700">No sparks here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first!'}</p>`}`;
 }
 
 function wishView() {
@@ -155,9 +167,9 @@ function wishView() {
   const iBought = S.user && w.buyerId === S.user.uid;
   let action = '';
   if (w.status === 'open' && !mine) {
-    action = `<div class="row" style="gap:10px"><a class="btn" style="min-height:48px;font-size:16px;display:inline-flex;align-items:center;text-decoration:none" href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Buy on ${esc(w.store)}</a>
+    action = `<div class="row" style="gap:12px"><a class="btn" style="min-height:52px;font-size:17px" href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Yoink it on ${esc(w.store)}</a>
 <button class="btn ghost" style="min-height:48px;font-size:16px" data-act="bought">I bought this</button></div>
-${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the dreamer's private address. You won't see it.</p>`
+${!needsAddr(w) ? `<p class="note" style="margin:0">Bought it? Tap "I bought this" so they know a secret gift is on the way.</p>`
       : `<div style="padding:14px 16px;border-radius:12px;background:#FFF1C9;color:#4A3500;display:flex;flex-direction:column;gap:10px">
 <strong>Address may be needed</strong>
 <span style="font-size:15px">This store asks the buyer for a delivery address. Ask ${esc(nameOf(w.ownerId))} in a private chat. They choose whether to share it.</span>
@@ -168,50 +180,51 @@ ${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the
     action = `<div style="padding:16px;border-radius:12px;background:#FFE9F2;display:flex;flex-direction:column;gap:10px"><strong>${esc(nameOf(w.buyerId))} says they bought this.</strong>
 <div class="row"><button class="btn" data-act="received">It arrived</button><button class="btn ghost" data-act="notreceived">It never came</button></div></div>`;
   } else if (w.status === 'bought') {
-    action = `<p class="badge" style="align-self:flex-start;background:#FFE9F2">Someone already bought this</p>`;
+    action = `<p class="badge" style="align-self:flex-start;background:#FFE9F2">Someone already yoinked this</p>`;
   } else if (w.status === 'granted') {
-    action = `<p class="badge" style="align-self:flex-start;background:#DFF3E5">Dream granted</p>`;
+    action = `<p class="badge" style="align-self:flex-start;background:#DFF3E5">Spark granted</p>`;
   } else if (mine) {
-    action = `<p class="muted" style="margin:0">This is your dream. It's live for others to see.</p>`;
+    action = `<p class="muted" style="margin:0">This is your spark. It's out there for others to see.</p>`;
   }
   return `<section style="display:flex;flex-wrap:wrap;gap:32px">
-<div class="tile" style="background:${tile(w.id)};height:360px;flex:1 1 360px;border-radius:20px;font-size:40px">${esc(w.category)}</div>
+<div class="tile card" style="background:${tile(w.id)};height:380px;flex:1 1 360px;font-size:40px;box-shadow:6px 6px 0 #1C1B22">${w.photo ? `<img src="${esc(w.photo)}" alt="${esc(w.title)}">` : esc(w.category)}</div>
 <div style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
-<button class="link" data-go="feed" style="align-self:flex-start;min-height:44px;font-size:15px">← Back to dreams</button>
-<h1 style="margin:0;font-size:38px;line-height:1.1">${esc(w.title)}</h1>
+<button class="link" data-go="feed" style="align-self:flex-start;min-height:44px;font-size:15px">← Back to sparks</button>
+<h1 style="margin:0;font-size:42px;line-height:1.05">${esc(w.title)}</h1>
 <p style="margin:0;font-size:22px;font-weight:700">${esc(money(w))} <span class="badge" style="vertical-align:middle">${esc(w.store)}</span></p>
-<p class="muted" style="margin:0">Dreamed by ${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</p>
+<p class="muted" style="margin:0">Sparked by ${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</p>
 ${w.note ? `<p class="card" style="margin:0;font-size:17px;line-height:1.55;padding:16px;border-radius:12px">"${esc(w.note)}"</p>` : ''}
 ${action}
-${!mine ? `<p class="note" style="margin:0"><button class="link" style="font-size:13px;text-decoration:underline;font-weight:400" data-act="report">Report this dream</button></p>` : ''}
+${!mine ? `<p class="note" style="margin:0"><button class="link" style="font-size:13px;text-decoration:underline;font-weight:400" data-act="report">Report this spark</button></p>` : ''}
 </div></section>`;
 }
 
 function postView() {
   const p = S.profile || {};
   return `<section style="max-width:640px">
-<h1 style="margin:0 0 6px;font-size:38px">Let's get dreamy</h1>
-<p class="muted" style="margin:0 0 24px">Little things count too: gel pens, a plant, your favorite snack. Your address is never shown here.</p>
-<form id="post-form" class="card" style="display:flex;flex-direction:column;gap:18px;padding:24px">
-<label class="f">What are you dreaming of?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
-<label class="f">Link to the item on Amazon or Throne<input name="link" type="url" required placeholder="https://… your Amazon wishlist item or Throne item"></label>
-<p class="note" style="margin:-8px 0 0">For now, Yoink takes Amazon and Throne links only. Both ship to you without showing your address. More stores coming later.</p>
+<h1 style="margin:0 0 6px;font-size:44px">Send a <span class="sticker">spark</span></h1>
+<p style="margin:14px 0 24px;font-weight:700">Little things count: gel pens, a plant, your favorite snack.</p>
+<form id="post-form" class="card" style="display:flex;flex-direction:column;gap:18px;padding:24px;box-shadow:6px 6px 0 #1C1B22">
+<label class="f">What's your spark?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
+<label class="f">Link to it on Amazon or Throne<input name="link" type="url" required placeholder="https://…"></label>
+<p class="note" style="margin:-8px 0 0">For now, Yoink takes Amazon and Throne links. More stores coming later.</p>
+<label class="f">Photo (optional)<input name="photo" type="file" accept="image/*"></label>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
 <label class="f">Price<input name="price" type="number" min="1" step="any" required></label>
 <label class="f">Currency<select name="currency">${CURRENCIES.map(c => `<option>${c}</option>`).join('')}</select></label></div>
 <label class="f">Category<select name="category">${CATS.map(c => `<option>${c}</option>`).join('')}</select></label>
-<label class="f">Why you want it (optional)<textarea name="note" rows="3" maxlength="500"></textarea></label>
+<label class="f">Why you'd love it (optional)<textarea name="note" rows="3" maxlength="500"></textarea></label>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
 <label class="f">Country<input name="country" required value="${esc(p.country || '')}"></label>
 <label class="f">City<input name="city" value="${esc(p.city || '')}"></label>
 <label class="f">Neighborhood<input name="hood" placeholder="optional"></label></div>
 <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
-<legend style="font-weight:600;font-size:14px;margin-bottom:8px">How much of your area to show</legend>
+<legend style="font-weight:800;font-size:14px;margin-bottom:8px">How much of your area to show</legend>
 <label class="row"><input type="radio" name="area" value="hood"> City and neighborhood</label>
 <label class="row"><input type="radio" name="area" value="city" checked> City only</label>
 <label class="row"><input type="radio" name="area" value="country"> Just the country</label></fieldset>
-${S.err ? `<p style="margin:0;color:#B3261E">${esc(S.err)}</p>` : ''}
-<button class="btn" style="min-height:48px;font-size:16px">Share my dream</button>
+${S.err ? `<p style="margin:0;color:#B3261E;font-weight:700">${esc(S.err)}</p>` : ''}
+<button class="btn" style="min-height:52px;font-size:17px">Send it</button>
 </form></section>`;
 }
 
@@ -219,7 +232,7 @@ function setupView() {
   const p = S.profile || {};
   return `<section style="max-width:480px;margin:0 auto">
 <h1 style="margin:0 0 6px;font-size:36px">${S.profile ? 'Edit your profile' : 'Pick a username'}</h1>
-<p class="muted" style="margin:0 0 24px">This is the only name others see. Your email always stays private.</p>
+<p class="muted" style="margin:0 0 24px">This is the only name others see.</p>
 <form id="setup-form" class="card" style="display:flex;flex-direction:column;gap:16px;padding:24px">
 <label class="f">Username<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.]+" value="${esc(p.username || '')}" placeholder="letters, numbers, _ or ."></label>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
@@ -246,10 +259,10 @@ function profileView() {
 <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
-<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} dreams granted · ${S.myGifts.length} gifts given</span></div>
+<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} sparks granted · ${S.myGifts.length} gifts given</span></div>
 <div class="row"><button class="btn ghost" data-go="setup">Edit profile</button><button class="btn ghost" data-act="signout">Sign out</button></div></div>
-<h2 style="margin:8px 0 0;font-size:24px">My dreams</h2>
-${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No dreams yet. <button class="link" data-go="post">Share one</button></p>'}
+<h2 style="margin:8px 0 0;font-size:24px">My sparks</h2>
+${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No sparks yet. <button class="link" data-go="post">Send one</button></p>'}
 <h2 style="margin:8px 0 0;font-size:24px">Gifts I gave</h2>
 ${S.myGifts.length ? S.myGifts.map(w => row(w, x => 'to ' + esc(nameOf(x.ownerId)))).join('') : '<p class="muted" style="margin:0">None yet.</p>'}
 </section>`;
@@ -282,7 +295,7 @@ function signinView() {
   const up = S.signup;
   return `<section style="max-width:440px;margin:0 auto">
 <h1 style="margin:0 0 6px;font-size:36px">${up ? 'Create your profile' : 'Sign in'}</h1>
-<p class="muted" style="margin:0 0 24px">${S.msg ? esc(S.msg) : up ? 'Your email stays private.' : 'Welcome back.'}</p>
+<p class="muted" style="margin:0 0 24px">${S.msg ? esc(S.msg) : up ? 'Takes 30 seconds.' : 'Welcome back.'}</p>
 <div class="card" style="display:flex;flex-direction:column;gap:16px;padding:24px">
 <button class="btn ghost" style="min-height:48px;font-size:16px" data-act="google">Continue with Google</button>
 <div class="row" style="justify-content:center"><span class="note">or with email</span></div>
@@ -368,20 +381,38 @@ async function act(a) {
   } catch (e) { set({ err: errText(e) }); }
 }
 
+async function shrinkPhoto(file) {
+  if (!file || !file.size) return null;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    for (const [max, q] of [[560, 0.72], [440, 0.6], [340, 0.5]]) {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const data = c.toDataURL('image/jpeg', q);
+      if (data.length < 150000) return data;
+    }
+    return null;
+  } finally { URL.revokeObjectURL(url); }
+}
+
 function flash(t) { set({ toast: t }); setTimeout(() => set({ toast: '' }), 4000); }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-act],[data-open],[data-cat],[data-chat]');
+  const t = e.target.closest('[data-go],[data-act],[data-open],[data-cat],[data-chat],[data-max]');
   if (!t) return;
   if (t.dataset.act) { e.preventDefault(); return act(t.dataset.act); }
   if (t.dataset.go) {
     const g = t.dataset.go;
-    if (g === 'post' && needSignIn('share a dream')) return;
+    if (g === 'post' && needSignIn('send a spark')) return;
     if ((g === 'profile' || g === 'messages') && !S.user) return go('signin', { msg: 'Sign in to see this.' });
     return go(g);
   }
   if (t.dataset.open) return openWish(t.dataset.open);
   if (t.dataset.cat) return set({ cat: t.dataset.cat });
+  if (t.dataset.max !== undefined) return set({ max: Number(t.dataset.max) });
   if (t.dataset.chat) return openChat(t.dataset.chat);
 });
 
@@ -411,14 +442,19 @@ document.addEventListener('submit', async e => {
       let link;
       try { link = new URL(v.link); } catch { return set({ err: 'That link doesn\'t look right.' }); }
       if (link.protocol !== 'https:') return set({ err: 'Use a secure https:// link.' });
-      if (!privateStore(storeOf(link.href))) return set({ err: 'For now, Yoink only takes Amazon or Throne links, so your address stays private. More stores coming later!' });
+      if (!privateStore(storeOf(link.href))) return set({ err: 'For now, Yoink only takes Amazon or Throne links. More stores coming later!' });
+      const btn = f.querySelector('button.btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+      let photo = null;
+      try { photo = await shrinkPhoto(v.photo); } catch { photo = null; }
       const area = v.area === 'country' ? v.country : v.area === 'hood' && v.hood ? `${v.city} · ${v.hood}` : (v.city || v.country);
       await addDoc(collection(db, 'wishes'), {
         ownerId: S.user.uid, status: 'open', title: v.title.trim(), link: link.href, store: storeOf(link.href), needsAddress: !privateStore(storeOf(link.href)),
         price: Number(v.price), currency: v.currency, category: v.category, note: v.note.trim(),
-        country: v.country.trim(), areaLabel: area.trim(), createdAt: serverTimestamp()
+        country: v.country.trim(), areaLabel: area.trim(), createdAt: serverTimestamp(),
+        ...(photo ? { photo } : {})
       });
-      flash('Your dream is live!');
+      flash('Your spark is out there!');
       go('feed');
     }
     if (f.id === 'msg-form') {

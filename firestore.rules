@@ -29,7 +29,11 @@ service cloud.firestore {
         && request.resource.data.link.matches('https://.+')
         && request.resource.data.link.size() <= 600
         && request.resource.data.note is string && request.resource.data.note.size() <= 500
-        && request.resource.data.price is number && request.resource.data.price > 0;
+        && request.resource.data.price is number && request.resource.data.price > 0
+        && (!('photo' in request.resource.data)
+          || (request.resource.data.photo is string
+            && request.resource.data.photo.size() < 200000
+            && request.resource.data.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')));
 
       allow update: if signedIn() && (
         // A giver marks it bought
