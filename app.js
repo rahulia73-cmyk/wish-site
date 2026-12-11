@@ -127,7 +127,7 @@ function feed() {
     (!S.country || w.country === S.country) &&
     (!city || (w.areaLabel || '').toLowerCase().includes(city)));
   return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Post a wish. Get yoinked a gift.</h1>
-<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">People post things they'd love, just for fun. Spot one you like? Yoink it for them from the official store.</p>
+<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">People post things they'd love, just for fun. Spot one you like? Yoink it for them on Amazon or Throne. Addresses always stay private.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:18px;margin-bottom:28px">
 <div class="row"><label class="lbl" for="f-country">Country</label>
 <select id="f-country" data-change="country" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7;background:#fff">
@@ -194,8 +194,8 @@ function postView() {
 <p class="muted" style="margin:0 0 24px">Link to the item on an official store. Your address is never shown here.</p>
 <form id="post-form" class="card" style="display:flex;flex-direction:column;gap:18px;padding:24px">
 <label class="f">What do you wish for?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
-<label class="f">Link to the item on an official store<input name="link" type="url" required placeholder="https://… (Amazon or Throne keep your address private)"></label>
-<p class="note" style="margin:-8px 0 0">Amazon and Throne keep your address private. With other stores, givers may ask for your address in a private chat, and you decide whether to share it.</p>
+<label class="f">Link to the item on Amazon or Throne<input name="link" type="url" required placeholder="https://… your Amazon wishlist item or Throne item"></label>
+<p class="note" style="margin:-8px 0 0">For now, Yoink takes Amazon and Throne links only. Both ship to you without showing your address. More stores coming later.</p>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
 <label class="f">Price<input name="price" type="number" min="1" step="any" required></label>
 <label class="f">Currency<select name="currency">${CURRENCIES.map(c => `<option>${c}</option>`).join('')}</select></label></div>
@@ -411,6 +411,7 @@ document.addEventListener('submit', async e => {
       let link;
       try { link = new URL(v.link); } catch { return set({ err: 'That link doesn\'t look right.' }); }
       if (link.protocol !== 'https:') return set({ err: 'Use a secure https:// link.' });
+      if (!privateStore(storeOf(link.href))) return set({ err: 'For now, Yoink only takes Amazon or Throne links, so your address stays private. More stores coming later!' });
       const area = v.area === 'country' ? v.country : v.area === 'hood' && v.hood ? `${v.city} · ${v.hood}` : (v.city || v.country);
       await addDoc(collection(db, 'wishes'), {
         ownerId: S.user.uid, status: 'open', title: v.title.trim(), link: link.href, store: storeOf(link.href), needsAddress: !privateStore(storeOf(link.href)),
