@@ -48,6 +48,8 @@ const storeOf = link => {
 };
 const privateStore = s => s === 'Amazon' || s === 'Throne';
 const needsAddr = w => w.needsAddress ?? !privateStore(w.store);
+const LEVELS = [[0, 'Quark', '#FFF3C4'], [1, 'Atom', '#9EC5FF'], [5, 'Star', '#FFD23F'], [20, 'Galaxy', '#C9A7FF'], [50, 'Big Bang', '#FF5FA2']];
+const levelOf = n => { let i = 0; LEVELS.forEach((l, j) => { if (n >= l[0]) i = j; }); return { i, name: LEVELS[i][1], color: LEVELS[i][2], next: LEVELS[i + 1] }; };
 const nameOf = uid => S.profiles[uid] ? '@' + S.profiles[uid].username : '@someone';
 const maskContacts = t => t
   .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]')
@@ -136,7 +138,7 @@ function feed() {
 <p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Send out a spark, a little thing you'd love. Someone out there might yoink it for you. Like a secret gift from a stranger, any day of the year.</p>
 </div>
 <div style="flex:1 1 220px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap" aria-hidden="true">
-<div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Tiny<br>sparks<br>welcome</div>
+<div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Every<br>quark<br>counts</div>
 <div class="blob" style="border-radius:28px;background:#C9A7FF;transform:rotate(-6deg);margin-top:36px">Secret<br>gifts,<br>any day</div>
 </div></section>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:20px;margin-bottom:36px">
@@ -157,7 +159,7 @@ ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" da
 <span class="badge" style="align-self:flex-start">${esc(w.store)}</span>
 ${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFD6E8">Someone yoinked this</span>' : '<span class="cta">Yoink it!</span>'}
 </div></button>`).join('')}</div>`
-    : `<p class="card muted" style="padding:40px;text-align:center;font-weight:700">No sparks here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first!'}</p>`}`;
+    : `<p class="card muted" style="padding:40px;text-align:center;font-weight:700">${S.wishes.length ? 'No quarks here. Try another filter.' : 'No quarks floating here yet. Be the first!'}</p>`}`;
 }
 
 function wishView() {
@@ -259,7 +261,8 @@ function profileView() {
 <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
-<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} sparks granted · ${S.myGifts.length} gifts given</span></div>
+<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} sparks granted · ${S.myGifts.length} gifts given</span>
+${(() => { const L = levelOf(S.myGifts.length); return `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px"><span class="badge" style="background:${L.color};font-size:14px">Level: ${L.name}</span>${L.next ? `<span class="note">${L.next[0] - S.myGifts.length} more ${L.next[0] - S.myGifts.length === 1 ? 'gift' : 'gifts'} to reach ${L.next[1]}</span>` : '<span class="note">Top level. You are the big bang.</span>'}</span>`; })()}</div>
 <div class="row"><button class="btn ghost" data-go="setup">Edit profile</button><button class="btn ghost" data-act="signout">Sign out</button></div></div>
 <h2 style="margin:8px 0 0;font-size:24px">My sparks</h2>
 ${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No sparks yet. <button class="link" data-go="post">Send one</button></p>'}
@@ -310,7 +313,7 @@ ${!up ? '<button class="link" style="align-self:center;font-size:14px" data-act=
 }
 
 function render() {
-  if (!S.authReady) { $app.innerHTML = '<p class="muted">Loading…</p>'; return; }
+  if (!S.authReady) { $app.innerHTML = '<p class="muted" style="font-weight:700">Gathering quarks…</p>'; return; }
   const views = { feed, wish: wishView, post: postView, setup: setupView, profile: profileView, messages: messagesView, signin: signinView };
   $app.innerHTML = (views[S.screen] || feed)() + (S.toast ? `<p class="toast">${esc(S.toast)}</p>` : '');
   document.getElementById('n-signin').textContent = S.user ? 'Sign out' : 'Sign in';
@@ -351,6 +354,7 @@ async function act(a) {
       if (needSignIn('mark a gift')) return;
       await updateDoc(doc(db, 'wishes', w.id), { status: 'bought', buyerId: S.user.uid, boughtAt: serverTimestamp() });
       await openWish(w.id);
+      flash('Boom! A quark just turned into a big bang.');
     }
     if (a === 'received') {
       await updateDoc(doc(db, 'wishes', w.id), { status: 'granted', grantedAt: serverTimestamp() });
@@ -454,7 +458,7 @@ document.addEventListener('submit', async e => {
         country: v.country.trim(), areaLabel: area.trim(), createdAt: serverTimestamp(),
         ...(photo ? { photo } : {})
       });
-      flash('Your spark is out there!');
+      flash('Your quark is out in the universe!');
       go('feed');
     }
     if (f.id === 'msg-form') {
