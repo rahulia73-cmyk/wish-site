@@ -79,7 +79,7 @@ async function loadFeed() {
     const wishes = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(w => w.status !== 'granted');
     await loadProfiles(wishes.map(w => w.ownerId));
     set({ wishes });
-  } catch (e) { set({ err: 'Could not load wishes: ' + e.message }); }
+  } catch (e) { set({ err: 'Could not load dreams: ' + e.message }); }
 }
 
 async function loadMine() {
@@ -126,8 +126,8 @@ function feed() {
     (S.cat === 'All' || w.category === S.cat) &&
     (!S.country || w.country === S.country) &&
     (!city || (w.areaLabel || '').toLowerCase().includes(city)));
-  return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Post a wish. Get yoinked a gift.</h1>
-<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">People post things they'd love, just for fun. Spot one you like? Yoink it for them on Amazon or Throne. Addresses always stay private.</p>
+  return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Dream it. Get yoinked.</h1>
+<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">Big or tiny, every dream counts. A $5 candle is just as welcome as a new bike. Spot one you like? Yoink it for them on Amazon or Throne. Addresses always stay private.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:18px;margin-bottom:28px">
 <div class="row"><label class="lbl" for="f-country">Country</label>
 <select id="f-country" data-change="country" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7;background:#fff">
@@ -136,7 +136,7 @@ function feed() {
 <input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="e.g. Chicago" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7"></div>
 <div class="row"><span class="lbl">Category</span>${['All', ...CATS].map(c => `<button class="pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 </div>
-<p class="muted" style="margin:0 0 14px;font-size:14px">${list.length} ${list.length === 1 ? 'wish' : 'wishes'}</p>
+<p class="muted" style="margin:0 0 14px;font-size:14px">${list.length} ${list.length === 1 ? 'dream' : 'dreams'}</p>
 ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" data-open="${w.id}">
 <div class="tile" style="background:${tile(w.id)};height:150px;font-size:22px">${esc(w.category)}</div>
 <div style="padding:16px;display:flex;flex-direction:column;gap:6px;width:100%">
@@ -145,7 +145,7 @@ ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" da
 <span class="muted" style="font-size:14px">${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</span>
 ${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFE9F2">Someone bought this</span>' : ''}
 ${needsAddr(w) && w.status === 'open' ? '<span class="badge" style="align-self:flex-start;background:#FFF1C9;color:#6B4A00">Address may be needed</span>' : ''}</div></button>`).join('')}</div>`
-    : `<p class="card muted" style="padding:40px;text-align:center;border-style:dashed">No wishes here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first to post one.'}</p>`}`;
+    : `<p class="card muted" style="padding:40px;text-align:center;border-style:dashed">No dreams here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first!'}</p>`}`;
 }
 
 function wishView() {
@@ -157,7 +157,7 @@ function wishView() {
   if (w.status === 'open' && !mine) {
     action = `<div class="row" style="gap:10px"><a class="btn" style="min-height:48px;font-size:16px;display:inline-flex;align-items:center;text-decoration:none" href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Buy on ${esc(w.store)}</a>
 <button class="btn ghost" style="min-height:48px;font-size:16px" data-act="bought">I bought this</button></div>
-${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the wisher's private address. You won't see it.</p>`
+${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the dreamer's private address. You won't see it.</p>`
       : `<div style="padding:14px 16px;border-radius:12px;background:#FFF1C9;color:#4A3500;display:flex;flex-direction:column;gap:10px">
 <strong>Address may be needed</strong>
 <span style="font-size:15px">This store asks the buyer for a delivery address. Ask ${esc(nameOf(w.ownerId))} in a private chat. They choose whether to share it.</span>
@@ -170,30 +170,30 @@ ${!needsAddr(w) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the
   } else if (w.status === 'bought') {
     action = `<p class="badge" style="align-self:flex-start;background:#FFE9F2">Someone already bought this</p>`;
   } else if (w.status === 'granted') {
-    action = `<p class="badge" style="align-self:flex-start;background:#DFF3E5">Wish granted</p>`;
+    action = `<p class="badge" style="align-self:flex-start;background:#DFF3E5">Dream granted</p>`;
   } else if (mine) {
-    action = `<p class="muted" style="margin:0">This is your wish. It's live for others to see.</p>`;
+    action = `<p class="muted" style="margin:0">This is your dream. It's live for others to see.</p>`;
   }
   return `<section style="display:flex;flex-wrap:wrap;gap:32px">
 <div class="tile" style="background:${tile(w.id)};height:360px;flex:1 1 360px;border-radius:20px;font-size:40px">${esc(w.category)}</div>
 <div style="flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
-<button class="link" data-go="feed" style="align-self:flex-start;min-height:44px;font-size:15px">← Back to wishes</button>
+<button class="link" data-go="feed" style="align-self:flex-start;min-height:44px;font-size:15px">← Back to dreams</button>
 <h1 style="margin:0;font-size:38px;line-height:1.1">${esc(w.title)}</h1>
 <p style="margin:0;font-size:22px;font-weight:700">${esc(money(w))} <span class="badge" style="vertical-align:middle">${esc(w.store)}</span></p>
-<p class="muted" style="margin:0">Wished by ${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</p>
+<p class="muted" style="margin:0">Dreamed by ${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</p>
 ${w.note ? `<p class="card" style="margin:0;font-size:17px;line-height:1.55;padding:16px;border-radius:12px">"${esc(w.note)}"</p>` : ''}
 ${action}
-${!mine ? `<p class="note" style="margin:0"><button class="link" style="font-size:13px;text-decoration:underline;font-weight:400" data-act="report">Report this wish</button></p>` : ''}
+${!mine ? `<p class="note" style="margin:0"><button class="link" style="font-size:13px;text-decoration:underline;font-weight:400" data-act="report">Report this dream</button></p>` : ''}
 </div></section>`;
 }
 
 function postView() {
   const p = S.profile || {};
   return `<section style="max-width:640px">
-<h1 style="margin:0 0 6px;font-size:38px">Post a wish</h1>
-<p class="muted" style="margin:0 0 24px">Link to the item on an official store. Your address is never shown here.</p>
+<h1 style="margin:0 0 6px;font-size:38px">Let's get dreamy</h1>
+<p class="muted" style="margin:0 0 24px">Little things count too: gel pens, a plant, your favorite snack. Your address is never shown here.</p>
 <form id="post-form" class="card" style="display:flex;flex-direction:column;gap:18px;padding:24px">
-<label class="f">What do you wish for?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
+<label class="f">What are you dreaming of?<input name="title" required maxlength="100" placeholder="e.g. A chess clock"></label>
 <label class="f">Link to the item on Amazon or Throne<input name="link" type="url" required placeholder="https://… your Amazon wishlist item or Throne item"></label>
 <p class="note" style="margin:-8px 0 0">For now, Yoink takes Amazon and Throne links only. Both ship to you without showing your address. More stores coming later.</p>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
@@ -211,7 +211,7 @@ function postView() {
 <label class="row"><input type="radio" name="area" value="city" checked> City only</label>
 <label class="row"><input type="radio" name="area" value="country"> Just the country</label></fieldset>
 ${S.err ? `<p style="margin:0;color:#B3261E">${esc(S.err)}</p>` : ''}
-<button class="btn" style="min-height:48px;font-size:16px">Post wish</button>
+<button class="btn" style="min-height:48px;font-size:16px">Share my dream</button>
 </form></section>`;
 }
 
@@ -246,10 +246,10 @@ function profileView() {
 <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
-<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} wishes granted · ${S.myGifts.length} gifts given</span></div>
+<span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} dreams granted · ${S.myGifts.length} gifts given</span></div>
 <div class="row"><button class="btn ghost" data-go="setup">Edit profile</button><button class="btn ghost" data-act="signout">Sign out</button></div></div>
-<h2 style="margin:8px 0 0;font-size:24px">My wishes</h2>
-${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No wishes yet. <button class="link" data-go="post">Post one</button></p>'}
+<h2 style="margin:8px 0 0;font-size:24px">My dreams</h2>
+${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No dreams yet. <button class="link" data-go="post">Share one</button></p>'}
 <h2 style="margin:8px 0 0;font-size:24px">Gifts I gave</h2>
 ${S.myGifts.length ? S.myGifts.map(w => row(w, x => 'to ' + esc(nameOf(x.ownerId)))).join('') : '<p class="muted" style="margin:0">None yet.</p>'}
 </section>`;
@@ -376,7 +376,7 @@ document.addEventListener('click', e => {
   if (t.dataset.act) { e.preventDefault(); return act(t.dataset.act); }
   if (t.dataset.go) {
     const g = t.dataset.go;
-    if (g === 'post' && needSignIn('post a wish')) return;
+    if (g === 'post' && needSignIn('share a dream')) return;
     if ((g === 'profile' || g === 'messages') && !S.user) return go('signin', { msg: 'Sign in to see this.' });
     return go(g);
   }
@@ -418,7 +418,7 @@ document.addEventListener('submit', async e => {
         price: Number(v.price), currency: v.currency, category: v.category, note: v.note.trim(),
         country: v.country.trim(), areaLabel: area.trim(), createdAt: serverTimestamp()
       });
-      flash('Your wish is live!');
+      flash('Your dream is live!');
       go('feed');
     }
     if (f.id === 'msg-form') {
