@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function wish(id) { return get(/databases/$(database)/documents/wishes/$(id)).data; }
+    function chatMembers(id) { return get(/databases/$(database)/documents/chats/$(id)).data.members; }
+
+    // Public profiles: username, privacy level, optional city/country. Never email.
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['username', 'visibility', 'city', 'country', 'createdAt'])
+        && request.resource.data.username is string
+        && request.resource.data.username.size() >= 3
+        && request.resource.data.username.size() <= 30
+        && request.resource.data.visibility in ['anonymous', 'partial', 'public'];
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /wishes/{id} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.link is string
+        && request.resource.data.link.matches('https://.+')
+        && request.resource.data.link.size() <= 600
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.price is number && request.resource.data.price > 0;
+
+      allow update: if signedIn() && (
+        // A giver marks it bought
+        (resource.data.status == 'open'
+          && request.auth.uid != resource.data.ownerId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'buyerId', 'boughtAt'])
+          && request.resource.data.status == 'bought'
+          && request.resource.data.buyerId == request.auth.uid)
+        // The wisher confirms it arrived
+        || (request.auth.uid == resource.data.ownerId
+          && resource.data.status == 'bought'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'grantedAt'])
+          && request.resource.data.status == 'granted')
+        // The wisher says it never came: reopen
+        || (request.auth.uid == resource.data.ownerId
+          && resource.data.status == 'bought'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'buyerId', 'boughtAt'])
+          && request.resource.data.status == 'open')
+      );
+
+      allow delete: if signedIn() && request.auth.uid == resource.data.ownerId;
+    }
+
+    // Thank-you chats: only the wisher and the giver of a granted wish
+    match /chats/{wishId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && wish(wishId).ownerId == request.auth.uid
+        && wish(wishId).status == 'granted'
+        && request.resource.data.members == [request.auth.uid, wish(wishId).buyerId];
+
+      match /messages/{m} {
+        allow read: if signedIn() && request.auth.uid in chatMembers(wishId);
+        allow create: if signedIn()
+          && request.auth.uid in chatMembers(wishId)
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+      }
+    }
+
+    // Reports: anyone signed in can file one; only you (in the console) can read them
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid;
+    }
+  }
+}
