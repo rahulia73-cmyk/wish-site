@@ -331,12 +331,52 @@ ${S.err ? `<p style="margin:0;color:#B3261E">${esc(S.err)}</p>` : ''}
 <button class="btn" style="min-height:48px;font-size:16px">${up ? 'Create profile' : 'Sign in'}</button></form>
 ${!up ? '<button class="link" style="align-self:center;font-size:14px" data-act="reset">Forgot password?</button>' : ''}
 <p class="muted" style="margin:0;font-size:14px;text-align:center">${up ? 'Already have a profile?' : 'New here?'} <button class="link" data-act="toggle">${up ? 'Sign in' : 'Create a profile'}</button></p>
+<p class="muted" style="margin:6px 0 0;font-size:13px;text-align:center">By joining you agree to the <button class="link" data-go="rules">Rules</button> and <button class="link" data-go="privacy">Privacy</button>. 18+ only.</p>
 </div></section>`;
+}
+
+function legalPage(title, html) {
+  return `<section class="card" style="max-width:760px;margin:0 auto;padding:28px;line-height:1.6">
+<h1 style="margin:0 0 6px;font-size:34px">${title}</h1><p class="muted" style="margin:0 0 18px;font-size:14px">Last updated December 2026</p>${html}
+<p style="margin-top:22px"><button class="btn" data-go="feed">Back to sparks</button></p></section>`;
+}
+function rulesView() {
+  return legalPage('Yoink rules', `
+<p>Yoink is a fun place where people post small wishes and strangers can gift them. Keep it light and kind.</p>
+<h3>Sparks</h3><ul>
+<li>Post only things you really want. No fake wishes, no reselling.</li>
+<li>Links must go to Amazon or Throne.</li>
+<li>Nothing illegal, unsafe, adult, hateful, or a weapon, drug, or alcohol item.</li>
+<li>Asking for cash, gift cards, or money transfers isn't allowed.</li></ul>
+<h3>Gifting</h3><ul>
+<li>Gifts are just for fun. No one owes anyone anything, before or after.</li>
+<li>You buy directly from Amazon or Throne. Yoink never handles money or addresses.</li>
+<li>Tap "I bought this" only after you have actually ordered it.</li></ul>
+<h3>Chat</h3><ul>
+<li>Be kind. Unkind messages are automatically replaced with a friendly note marked "kept kind by Yoink".</li>
+<li>Phone numbers and emails are hidden automatically. Don't try to move people off the site.</li>
+<li>Never pressure anyone for an address, photos, or personal details.</li></ul>
+<h3>Reports</h3><p>Use "Report" on any spark or chat. We may remove sparks or accounts that break these rules, without notice.</p>
+<p>You must be 18 or older to use Yoink.</p>`);
+}
+function privacyView() {
+  return legalPage('Privacy', `
+<p>Yoink is a small personal project. Here is exactly what it keeps and why.</p>
+<h3>What we store</h3><ul>
+<li><b>Account:</b> your email (or Google sign-in) to log you in. It is never shown to other users.</li>
+<li><b>Profile:</b> the username, city, and country you choose.</li>
+<li><b>Sparks:</b> what you post, including any photo and the store link.</li>
+<li><b>Chats and reports:</b> messages in thank-you chats, and reports you file.</li></ul>
+<h3>What we don't do</h3><ul>
+<li>We never see or store payment details or home addresses. Purchases happen on Amazon or Throne under their own privacy policies.</li>
+<li>We don't sell your data or show ads inside Yoink.</li></ul>
+<h3>Where it lives</h3><p>Data is stored with Google Firebase (US). The site is hosted on GitHub Pages.</p>
+<h3>Your choices</h3><p>You can delete your sparks anytime. To delete your account and data, email <a class="link" href="mailto:rahulia73@gmail.com">rahulia73@gmail.com</a> and it will be removed.</p>`);
 }
 
 function render() {
   if (!S.authReady) { $app.innerHTML = '<p class="muted" style="font-weight:700">Gathering quarks…</p>'; return; }
-  const views = { feed, wish: wishView, post: postView, setup: setupView, profile: profileView, messages: messagesView, signin: signinView };
+  const views = { feed, wish: wishView, post: postView, setup: setupView, profile: profileView, messages: messagesView, signin: signinView, rules: rulesView, privacy: privacyView };
   $app.innerHTML = (views[S.screen] || feed)() + (S.toast ? `<p class="toast">${esc(S.toast)}</p>` : '');
   document.getElementById('n-signin').textContent = S.user ? 'Sign out' : 'Log in / Sign up';
   document.getElementById('n-signin').dataset.go = S.user ? '' : 'signin';
