@@ -50,6 +50,13 @@ const privateStore = s => s === 'Amazon' || s === 'Throne';
 const needsAddr = w => w.needsAddress ?? !privateStore(w.store);
 const LEVELS = [[0, 'Quark', '#FFF3C4'], [1, 'Atom', '#9EC5FF'], [5, 'Star', '#FFD23F'], [20, 'Galaxy', '#C9A7FF'], [50, 'Big Bang', '#FF5FA2']];
 const levelOf = n => { let i = 0; LEVELS.forEach((l, j) => { if (n >= l[0]) i = j; }); return { i, name: LEVELS[i][1], color: LEVELS[i][2], next: LEVELS[i + 1] }; };
+const LV_ICON = [
+  '<svg class="lv" viewBox="0 0 40 40"><circle class="lv-bob" cx="20" cy="20" r="7" fill="#FF5FA2" stroke="#1C1B22" stroke-width="2.5"/></svg>',
+  '<svg class="lv" viewBox="0 0 40 40"><g class="lv-spin"><g transform="rotate(35 20 20)"><ellipse cx="20" cy="20" rx="17" ry="6.5" fill="none" stroke="#1C1B22" stroke-width="2"/><circle cx="37" cy="20" r="3.5" fill="#FFD23F" stroke="#1C1B22" stroke-width="1.5"/></g></g><g class="lv-spin2"><g transform="rotate(-35 20 20)"><ellipse cx="20" cy="20" rx="17" ry="6.5" fill="none" stroke="#1C1B22" stroke-width="2"/><circle cx="3" cy="20" r="3.5" fill="#7AE7C7" stroke="#1C1B22" stroke-width="1.5"/></g></g><circle cx="20" cy="20" r="5" fill="#FF5FA2" stroke="#1C1B22" stroke-width="2"/></svg>',
+  '<svg class="lv" viewBox="0 0 40 40"><path class="lv-twinkle" d="M20 4l4.5 10 10.5 1-8 7.5 2.5 11L20 28l-9.5 5.5 2.5-11-8-7.5 10.5-1z" fill="#FFD23F" stroke="#1C1B22" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  '<svg class="lv" viewBox="0 0 40 40"><g class="lv-spin"><path d="M20 20c0-6 8-8 12-3M20 20c0 6-8 8-12 3M20 20c6 0 8 8 3 12M20 20c-6 0-8-8-3-12" fill="none" stroke="#7B4DFF" stroke-width="3" stroke-linecap="round"/></g><circle cx="20" cy="20" r="4" fill="#FFD23F" stroke="#1C1B22" stroke-width="2"/></svg>',
+  '<svg class="lv" viewBox="0 0 40 40"><g class="lv-burst" stroke="#1C1B22" stroke-width="2.5" stroke-linecap="round"><path d="M20 2v7M20 31v7M2 20h7M31 20h7M7 7l5 5M28 28l5 5M33 7l-5 5M12 28l-5 5"/></g><circle class="lv-pulse" cx="20" cy="20" r="7" fill="#FF5FA2" stroke="#1C1B22" stroke-width="2.5"/></svg>'
+];
 const nameOf = uid => S.profiles[uid] ? '@' + S.profiles[uid].username : '@someone';
 const maskContacts = t => t
   .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]')
@@ -277,7 +284,7 @@ function profileView() {
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
 <span class="muted" style="font-size:14px">${S.myWishes.filter(w => w.status === 'granted').length} sparks granted · ${S.myGifts.length} gifts given</span>
-${(() => { const L = levelOf(S.myGifts.length); return `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px"><span class="badge" style="background:${L.color};font-size:14px">Level: ${L.name}</span>${L.next ? `<span class="note">${L.next[0] - S.myGifts.length} more ${L.next[0] - S.myGifts.length === 1 ? 'gift' : 'gifts'} to reach ${L.next[1]}</span>` : '<span class="note">Top level. You are the big bang.</span>'}</span>`; })()}</div>
+${(() => { const L = levelOf(S.myGifts.length); return `<span style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px"><span class="badge" style="background:${L.color};font-size:14px;display:inline-flex;align-items:center;gap:6px">${LV_ICON[L.i]}Level: ${L.name}</span>${L.next ? `<span class="note">${L.next[0] - S.myGifts.length} more ${L.next[0] - S.myGifts.length === 1 ? 'gift' : 'gifts'} to reach ${L.next[1]}</span>` : '<span class="note">Top level. You are the big bang.</span>'}</span><span class="lv-ladder">${LEVELS.map((l, j) => `<span class="lv-step${j > L.i ? ' locked' : ''}${j === L.i ? ' now' : ''}" title="${l[1]}: ${l[0]}+ gifts">${LV_ICON[j]}<small>${l[1]}</small></span>`).join('')}</span>`; })()}</div>
 <div class="row"><button class="btn ghost" data-go="setup">Edit profile</button><button class="btn ghost" data-act="signout">Sign out</button></div></div>
 <h2 style="margin:8px 0 0;font-size:24px">My sparks</h2>
 ${S.myWishes.length ? S.myWishes.map(w => row(w, status)).join('') : '<p class="muted" style="margin:0">No sparks yet. <button class="link" data-go="post">Send one</button></p>'}

@@ -63,6 +63,27 @@ label.f input[type=file]{padding:9px 10px}
 @keyframes qf1{0%,100%{transform:translate(0,0)}25%{transform:translate(-24px,14px)}50%{transform:translate(-8px,30px)}75%{transform:translate(18px,12px)}}
 @keyframes qf2{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,22px) scale(1.25)}66%{transform:translate(-18px,8px) scale(.85)}}
 @keyframes qf3{0%,100%{transform:translate(0,0)}25%{transform:translate(-20px,-22px)}50%{transform:translate(14px,-28px)}75%{transform:translate(22px,6px)}}
+.lv{width:22px;height:22px;overflow:visible;flex:none}
+.lv-bob,.lv-spin,.lv-spin2,.lv-twinkle,.lv-burst,.lv-pulse{transform-box:view-box;transform-origin:50% 50%}
+.lv-bob{animation:lvbob 1.6s ease-in-out infinite}
+.lv-spin{animation:lvspin 3s linear infinite}
+.lv-spin2{animation:lvspin 4.5s linear infinite reverse}
+.lv-twinkle{animation:lvtw 1.8s ease-in-out infinite}
+.lv-burst{animation:lvburst 1.4s ease-out infinite}
+.lv-pulse{animation:lvpulse 1.4s ease-in-out infinite}
+@keyframes lvbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes lvspin{to{transform:rotate(360deg)}}
+@keyframes lvtw{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.2) rotate(18deg)}}
+@keyframes lvburst{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.25);opacity:.2}}
+@keyframes lvpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.lv-ladder{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:100%}
+.lv-step{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;min-width:64px}
+.lv-step .lv{width:30px;height:30px}
+.lv-step small{font-weight:800;font-size:12px}
+.lv-step.now{background:var(--sun);box-shadow:3px 3px 0 var(--ink)}
+.lv-step.locked{opacity:.4;filter:grayscale(.7)}
+.lv-step.locked *{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.lv *{animation-duration:6s!important}}
 @media (prefers-reduced-motion:reduce){.qf0,.qf1,.qf2,.qf3{animation-duration:12s}}
 .sparkle{position:fixed;pointer-events:none;z-index:9999;width:12px;height:12px;margin:-6px 0 0 -6px;opacity:.45;animation:sparkle .9s ease-out forwards}
 .sparkle svg{width:100%;height:100%;display:block}
@@ -81,7 +102,7 @@ label.f input[type=file]{padding:9px 10px}
 </nav>
 </div></header>
 <main class="wrap" id="app"></main>
-<script type="module" src="./app.js?v=22"></script>
+<script type="module" src="./app.js?v=23"></script>
 <script>
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
