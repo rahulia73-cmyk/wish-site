@@ -152,7 +152,7 @@ function feed() {
   const prices = [[0, 'Any price'], [10, 'Under $10'], [25, 'Under $25']];
   return `<section style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-bottom:40px">
 <div style="flex:999 1 520px;min-width:0">
-<h1 style="margin:0 0 18px;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px">Tiny wishes.<br>Endless <span class="sticker">possibilities</span>.</h1>
+<h1 style="margin:0 0 18px;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px">tiny wishes<br>endless <span class="sticker">possibilities</span></h1>
 <p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Post a little wish. A stranger might yoink it for you.</p>
 </div>
 <div style="flex:1 1 240px;display:flex;justify-content:center">
