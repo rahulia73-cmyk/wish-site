@@ -21,7 +21,7 @@ const db = getFirestore(app);
 
 const CATS = ['Furniture', 'Kitchen', 'Home appliances', 'Laptops', 'Mobiles', 'PC', 'Accessories', 'Stationery', 'Sports', 'Bikes', 'Luxury', 'Gold', 'Cars'];
 const CURRENCIES = ['USD', 'INR', 'GBP', 'EUR', 'CAD', 'AUD'];
-const TILE = ['#D8F0DD', '#CFE4FF', '#F6D6CC', '#F3EBD3', '#E6DCF8', '#FFE2A8', '#DCE3FF', '#F7E7B4'];
+const TILE = ['#FFD6E7', '#F9C9DD', '#FFDCD1', '#FBE3EE', '#EED9F7', '#FFE0C2', '#FBD3E4', '#FCE4D6'];
 
 const S = {
   screen: 'feed', user: null, profile: null, authReady: false,
@@ -125,14 +125,14 @@ function feed() {
     (S.cat === 'All' || w.category === S.cat) &&
     (!S.country || w.country === S.country) &&
     (!city || (w.areaLabel || '').toLowerCase().includes(city)));
-  return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Make a stranger's day.</h1>
-<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">People post things they'd love, just for fun. Pick one and buy it from the official store it links to.</p>
+  return `<h1 style="margin:0 0 8px;font-size:44px;line-height:1.05">Post a wish. Get yoinked a gift.</h1>
+<p class="muted" style="margin:0 0 28px;font-size:17px;max-width:620px">People post things they'd love, just for fun. Spot one you like? Yoink it for them from the official store.</p>
 <div class="card" style="display:flex;flex-direction:column;gap:14px;padding:18px;margin-bottom:28px">
 <div class="row"><label class="lbl" for="f-country">Country</label>
-<select id="f-country" data-change="country" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #D8D0C2;background:#fff">
+<select id="f-country" data-change="country" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7;background:#fff">
 <option value="">All countries</option>${countries.map(c => `<option ${c === S.country ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
 <label for="f-city" class="lbl" style="width:auto;margin-left:8px">City</label>
-<input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="e.g. Chicago" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #D8D0C2"></div>
+<input id="f-city" data-change="city" value="${esc(S.city)}" placeholder="e.g. Chicago" style="min-height:40px;border-radius:999px;padding:0 14px;border:1.5px solid #EBC9D7"></div>
 <div class="row"><span class="lbl">Category</span>${['All', ...CATS].map(c => `<button class="pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 </div>
 <p class="muted" style="margin:0 0 14px;font-size:14px">${list.length} ${list.length === 1 ? 'wish' : 'wishes'}</p>
@@ -142,7 +142,7 @@ ${list.length ? `<div class="grid">${list.map(w => `<button class="card wish" da
 <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge">${esc(w.store)}</span><strong style="font-size:17px">${esc(money(w))}</strong></div>
 <span style="font-weight:600;font-size:17px;line-height:1.3">${esc(w.title)}</span>
 <span class="muted" style="font-size:14px">${esc(nameOf(w.ownerId))} · ${esc(w.areaLabel)}</span>
-${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFF4D6">Someone bought this</span>' : ''}</div></button>`).join('')}</div>`
+${w.status === 'bought' ? '<span class="badge" style="align-self:flex-start;background:#FFE9F2">Someone bought this</span>' : ''}</div></button>`).join('')}</div>`
     : `<p class="card muted" style="padding:40px;text-align:center;border-style:dashed">No wishes here yet. ${S.wishes.length ? 'Try another filter.' : 'Be the first to post one.'}</p>`}`;
 }
 
@@ -158,12 +158,12 @@ function wishView() {
 ${privateStore(w.store) ? `<p class="note" style="margin:0">${esc(w.store)} ships to the wisher's private address. You won't see it.</p>`
       : `<p class="note" style="margin:0;color:#8A4B00">This store may ask you for a delivery address. Don't ask the wisher for it unless they offer.</p>`}`;
   } else if (w.status === 'bought' && iBought) {
-    action = `<div style="padding:16px;border-radius:12px;background:#FFF4D6"><strong>You marked this as bought. Thank you!</strong><br><span style="font-size:15px;color:#4A4636">When ${esc(nameOf(w.ownerId))} confirms it arrived, a thank-you chat opens.</span></div>`;
+    action = `<div style="padding:16px;border-radius:12px;background:#FFE9F2"><strong>You marked this as bought. Thank you!</strong><br><span style="font-size:15px;color:#4A4636">When ${esc(nameOf(w.ownerId))} confirms it arrived, a thank-you chat opens.</span></div>`;
   } else if (w.status === 'bought' && mine) {
-    action = `<div style="padding:16px;border-radius:12px;background:#FFF4D6;display:flex;flex-direction:column;gap:10px"><strong>${esc(nameOf(w.buyerId))} says they bought this.</strong>
+    action = `<div style="padding:16px;border-radius:12px;background:#FFE9F2;display:flex;flex-direction:column;gap:10px"><strong>${esc(nameOf(w.buyerId))} says they bought this.</strong>
 <div class="row"><button class="btn" data-act="received">It arrived</button><button class="btn ghost" data-act="notreceived">It never came</button></div></div>`;
   } else if (w.status === 'bought') {
-    action = `<p class="badge" style="align-self:flex-start;background:#FFF4D6">Someone already bought this</p>`;
+    action = `<p class="badge" style="align-self:flex-start;background:#FFE9F2">Someone already bought this</p>`;
   } else if (w.status === 'granted') {
     action = `<p class="badge" style="align-self:flex-start;background:#DFF3E5">Wish granted</p>`;
   } else if (mine) {
@@ -236,7 +236,7 @@ function profileView() {
   const status = w => w.status === 'open' ? 'open' : w.status === 'bought' ? '<span style="color:#8A4B00;font-weight:600">bought, confirm it</span>' : '<span style="color:#1E7A46;font-weight:600">granted</span>';
   return `<section style="display:flex;flex-direction:column;gap:20px;max-width:760px">
 <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:24px">
-<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:#DCE3FF;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-size:28px;font-weight:700;color:#2B4CDE">${esc((p.username || '?')[0].toUpperCase())}</div>
+<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:#FBD3E4;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-size:28px;font-weight:700;color:#D81B60">${esc((p.username || '?')[0].toUpperCase())}</div>
 <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
@@ -257,16 +257,16 @@ function messagesView() {
   return `<section style="display:flex;flex-wrap:wrap;gap:20px">
 <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px">
 <h1 style="margin:0 0 8px;font-size:30px">Messages</h1>
-${S.chats.length ? S.chats.map(c => `<button data-chat="${c.id}" class="card" style="text-align:left;padding:14px 16px;border-radius:12px;color:#1C1B22;${c.id === S.chatId ? 'background:#DCE3FF;border-color:#DCE3FF' : ''}"><strong>${esc(c.wishTitle)}</strong><br><span class="muted" style="font-size:14px">with ${esc(nameOf(other(c)))}</span></button>`).join('')
+${S.chats.length ? S.chats.map(c => `<button data-chat="${c.id}" class="card" style="text-align:left;padding:14px 16px;border-radius:12px;color:#1C1B22;${c.id === S.chatId ? 'background:#FBD3E4;border-color:#FBD3E4' : ''}"><strong>${esc(c.wishTitle)}</strong><br><span class="muted" style="font-size:14px">with ${esc(nameOf(other(c)))}</span></button>`).join('')
       : '<p class="muted">A chat opens here after a gift is confirmed.</p>'}
 </div>
 <div class="card" style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column;overflow:hidden;min-height:420px">
-${cur ? `<div style="padding:16px 20px;border-bottom:1px solid #E8E2D8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>Thank-you chat · ${esc(cur.wishTitle)}</strong><button class="link" data-act="reportchat">Report</button></div>
+${cur ? `<div style="padding:16px 20px;border-bottom:1px solid #F3DDE6;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><strong>Thank-you chat · ${esc(cur.wishTitle)}</strong><button class="link" data-act="reportchat">Report</button></div>
 <div id="thread" style="padding:20px;display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto;max-height:55vh">
-${S.messages.map(m => `<div class="bubble" style="align-self:${m.from === uid ? 'flex-end;background:#2B4CDE;color:#fff' : 'flex-start;background:#F2EEE6'}">${esc(m.text)}</div>`).join('') || '<p class="muted">Say thanks!</p>'}</div>
-<form id="msg-form" style="padding:14px 20px;border-top:1px solid #E8E2D8;display:flex;flex-direction:column;gap:6px">
+${S.messages.map(m => `<div class="bubble" style="align-self:${m.from === uid ? 'flex-end;background:#D81B60;color:#fff' : 'flex-start;background:#FBEAF1'}">${esc(m.text)}</div>`).join('') || '<p class="muted">Say thanks!</p>'}</div>
+<form id="msg-form" style="padding:14px 20px;border-top:1px solid #F3DDE6;display:flex;flex-direction:column;gap:6px">
 <label for="msg" class="note">Phone numbers, emails and addresses are hidden automatically.</label>
-<div style="display:flex;gap:10px"><input id="msg" name="text" maxlength="1000" autocomplete="off" placeholder="Write a message" style="flex:1;min-height:44px;padding:0 12px;border:1px solid #CFC7B9;border-radius:10px"><button class="btn dark">Send</button></div></form>`
+<div style="display:flex;gap:10px"><input id="msg" name="text" maxlength="1000" autocomplete="off" placeholder="Write a message" style="flex:1;min-height:44px;padding:0 12px;border:1px solid #E3BFCE;border-radius:10px"><button class="btn dark">Send</button></div></form>`
       : '<p class="muted" style="padding:24px">Pick a chat.</p>'}
 </div></section>`;
 }

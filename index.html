@@ -3,48 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[Site name] – Make a stranger's day</title>
+<title>Yoink – post a wish, get surprised</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#FBF8F3;color:#1C1B22;font-family:Inter,system-ui,sans-serif}
+body{margin:0;background:#FFF7FA;color:#1C1B22;font-family:Inter,system-ui,sans-serif}
 button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:15px}
 h1,h2,.brand{font-family:'Bricolage Grotesque',sans-serif}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-header{border-bottom:1px solid #E8E2D8;background:#fff}
+header{border-bottom:1px solid #F3DDE6;background:#fff}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
 .brand{border:0;background:none;padding:0;font-weight:700;font-size:24px;color:#1C1B22}
 nav{display:flex;flex-wrap:wrap;gap:8px}
 .nav{min-height:44px;padding:0 14px;border:0;border-radius:999px;font-size:15px;font-weight:600;background:transparent;color:#1C1B22}
-.nav.on{background:#EEF1FF;color:#2B4CDE}
-.btn{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#2B4CDE;color:#fff;font-weight:600;font-size:15px}
+.nav.on{background:#FDE7F0;color:#D81B60}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#D81B60;color:#fff;font-weight:600;font-size:15px}
 .btn.dark{background:#1C1B22}
 .btn.ghost{background:#fff;color:#1C1B22;border:1.5px solid #1C1B22}
 main{padding-top:32px;padding-bottom:64px}
 .muted{color:#55525E}
-.card{background:#fff;border:1px solid #E8E2D8;border-radius:16px}
-.pill{min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px solid #D8D0C2;background:#fff;color:#1C1B22}
-.pill.on{border-color:#2B4CDE;background:#2B4CDE;color:#fff}
+.card{background:#fff;border:1px solid #F3DDE6;border-radius:16px}
+.pill{min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;border:1.5px solid #EBC9D7;background:#fff;color:#1C1B22}
+.pill.on{border-color:#D81B60;background:#D81B60;color:#fff}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .row .lbl{font-weight:600;font-size:14px;width:120px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
 .wish{text-align:left;padding:0;overflow:hidden;display:flex;flex-direction:column;color:#1C1B22}
 .tile{width:100%;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
-.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:#F2EEE6}
+.badge{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:#FBEAF1}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-label.f input,label.f select,label.f textarea{min-height:44px;padding:0 12px;border:1px solid #CFC7B9;border-radius:10px;font-weight:400;background:#fff}
+label.f input,label.f select,label.f textarea{min-height:44px;padding:0 12px;border:1px solid #E3BFCE;border-radius:10px;font-weight:400;background:#fff}
 label.f textarea{padding:10px 12px}
 .bubble{max-width:75%;padding:12px 14px;border-radius:14px}
 .toast{margin-top:24px;padding:12px 16px;border-radius:12px;background:#1C1B22;color:#fff}
 .note{font-size:13px;color:#6B6775}
-.link{border:0;background:none;padding:0;color:#2B4CDE;font-weight:600}
+.link{border:0;background:none;padding:0;color:#D81B60;font-weight:600}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<button class="brand" data-go="feed">[Site name]</button>
+<button class="brand" data-go="feed">Yoink</button>
 <nav>
 <button class="nav" data-go="feed" id="n-feed">Browse wishes</button>
 <button class="nav" data-go="messages" id="n-messages">Messages</button>
