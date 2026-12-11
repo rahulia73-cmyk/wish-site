@@ -236,7 +236,7 @@ function profileView() {
   const status = w => w.status === 'open' ? 'open' : w.status === 'bought' ? '<span style="color:#8A4B00;font-weight:600">bought, confirm it</span>' : '<span style="color:#1E7A46;font-weight:600">granted</span>';
   return `<section style="display:flex;flex-direction:column;gap:20px;max-width:760px">
 <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:24px">
-<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:#FBD3E4;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque';font-size:28px;font-weight:700;color:#D81B60">${esc((p.username || '?')[0].toUpperCase())}</div>
+<div aria-hidden="true" style="width:72px;height:72px;border-radius:50%;background:#FBD3E4;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-size:28px;font-weight:700;color:#D81B60">${esc((p.username || '?')[0].toUpperCase())}</div>
 <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
 <h1 style="margin:0;font-size:30px">@${esc(p.username)}</h1>
 <span class="muted">${p.visibility === 'partial' && p.city ? esc(p.city) : 'Anonymous profile'}</span>
