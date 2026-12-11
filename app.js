@@ -324,7 +324,7 @@ function render() {
   if (!S.authReady) { $app.innerHTML = '<p class="muted" style="font-weight:700">Gathering quarks…</p>'; return; }
   const views = { feed, wish: wishView, post: postView, setup: setupView, profile: profileView, messages: messagesView, signin: signinView };
   $app.innerHTML = (views[S.screen] || feed)() + (S.toast ? `<p class="toast">${esc(S.toast)}</p>` : '');
-  document.getElementById('n-signin').textContent = S.user ? 'Sign out' : 'Sign in';
+  document.getElementById('n-signin').textContent = S.user ? 'Sign out' : 'Log in / Sign up';
   document.getElementById('n-signin').dataset.go = S.user ? '' : 'signin';
   document.getElementById('n-signin').dataset.act = S.user ? 'signout' : '';
   ['feed', 'messages', 'profile', 'signin'].forEach(n => document.getElementById('n-' + n).classList.toggle('on', S.screen === n || (n === 'feed' && S.screen === 'wish')));
