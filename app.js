@@ -135,7 +135,7 @@ function feed() {
   return `<section style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-bottom:40px">
 <div style="flex:999 1 520px;min-width:0">
 <h1 style="margin:0 0 18px;font-size:clamp(40px,7vw,72px);line-height:1;letter-spacing:-1px">Tiny wishes.<br>Endless <span class="sticker">possibilities</span>.</h1>
-<p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Send out a spark, a little thing you'd love. Someone out there might yoink it for you. Like a secret gift from a stranger, any day of the year.</p>
+<p style="margin:0;font-size:19px;font-weight:700;max-width:560px">Post a little wish. A stranger might yoink it for you.</p>
 </div>
 <div style="flex:1 1 220px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap" aria-hidden="true">
 <div class="blob" style="border-radius:50%;background:#7AE7C7;transform:rotate(8deg)">Every<br>quark<br>counts</div>
